@@ -1,5 +1,6 @@
 function plot_compare(rs, outdir, fname, ttl, P)
 % 多个方案综合位置误差对比
+set_cjk_font(P);
 if ~exist(outdir, 'dir'), mkdir(outdir); end
 cols = [0.12 0.37 0.66; 0.75 0.22 0.17; 0.09 0.63 0.52; 0.56 0.27 0.68];
 fig = figure('Visible', P.PLOT.visible, 'Position', [60 60 1000 460]); hold on; grid on;

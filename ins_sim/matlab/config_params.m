@@ -80,7 +80,7 @@ P.KF.q_gyro_bias_rw_dph_rth = 1e-5;        % 陀螺零偏随机游走 [°/h/√h
 P.KF.q_acc_bias_rw_ug_rth   = 0.05;        % 加表零偏随机游走 [ug/√h]
 
 %% 7. 画图 / 输出 ----------------------------------------------------------
-P.PLOT.font    = '';           % 中文字体，如 'Microsoft YaHei'、'SimHei'；留空用系统默认
+P.PLOT.font    = '';           % 中文字体，如 'SimHei'；留空则自动：Windows 微软雅黑 / Mac 苹方
 P.PLOT.visible = 'on';         % 'off' 则只存图不弹窗
 P.OUT.root     = fullfile(fileparts(mfilename('fullpath')), 'results');   % 输出目录
 end

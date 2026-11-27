@@ -1,9 +1,7 @@
 function plot_results(r, outdir, P)
 % 画图：1 姿态 2 速度 3 位置 4 综合位置误差(1 海里判据) 5 零偏估计 6 航迹
 K = nav_const();
-if ~isempty(P.PLOT.font)
-    set(0, 'DefaultAxesFontName', P.PLOT.font, 'DefaultTextFontName', P.PLOT.font);
-end
+set_cjk_font(P);
 d = r.t/86400;  e = r.err;  sd = r.std;  tr = r.tr;
 cNav = [0.12 0.37 0.66]; cErr = [0.75 0.22 0.17]; cSig = [0.5 0.55 0.55]; cRef = [0.90 0.49 0.13];
 vis = P.PLOT.visible;
