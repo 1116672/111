@@ -5,7 +5,7 @@
 ```
 ins_sim/
 ├── 组合导航仿真汇报.pdf          汇报文档
-├── matlab/                       ★ MATLAB 程序（主程序）
+├── matlab/                       ★ MATLAB 程序（主程序，UTF-8 编码，R2020a 及以后版本用）
 │   ├── config_params.m           ★ 可调参数总表：误差模型、运行天数、观测噪声、滤波参数
 │   ├── run_all.m                 一键运行全部方案 + 对比图
 │   ├── main_land_odometer.m      程序 1：陆用 惯导/里程计 组合
@@ -18,7 +18,8 @@ ins_sim/
 │   ├── colored_noise.m           白噪声 / 一阶马尔可夫噪声
 │   ├── plot_results.m plot_compare.m   画图
 │   └── earth_param.m nav_const.m askew.m qmul.m rv2q.m q2mat.m a2qua.m m2att.m
-├── results_matlab/               MATLAB 程序 30 天运行结果（图 png/fig、results.mat、CSV、summary.txt）
+├── results_matlab/               MATLAB 程序 30 天运行结果（Octave 8.4 运行；图 png、results.mat、CSV、summary.txt；.fig 在您自己的 MATLAB 中运行时生成）
+├── matlab_GBK_R2019b及更早版本/   同一套 MATLAB 程序的 GBK 编码副本（R2019b 及更早版本用，避免中文乱码）
 ├── python/                       与 MATLAB 逐行对应的 Python 版本（numba 加速，可选）
 └── results/                      Python 版本运行结果（含“载体系观测”扩展分析）
 ```
