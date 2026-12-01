@@ -1,6 +1,8 @@
-function [res, S] = run_case(name, title_str, tr, meas_fn, obs_frame, r_std, mask, outdir, P)
+function [res, S] = run_case(name, title_str, tr, meas_fn, obs_frame, r_std, mask, outdir, P, win)
 % 运行一次组合导航：生成带误差 IMU 与观测 -> INS/KF -> 误差统计 -> 存盘
 %   meas_fn(t_obs, Cnb_true) 返回 3×n_obs 参考速度（nav 或 body 系）
+%   win（可选）：DVL 观测时段（dvl_window 生成），缺省 = 全时段有观测
+if nargin < 10, win = []; end
 K = nav_const();
 if ~exist(outdir, 'dir'), mkdir(outdir); end
 dt     = P.SIM.dt_imu;
@@ -47,7 +49,7 @@ r_obs = r_std(:)'.^2;
 fprintf('[%s] 开始解算：%g 天，%d 个 IMU 周期 ...\n', name, P.SIM.days, N);
 tic;
 o = ins_kf_run(wm, vm, dt, n_kf, n_save, q0, vn0, pos0, meas, mask, obs_frame, ...
-               r_obs, P0, qpsd, true);
+               r_obs, P0, qpsd, true, win);
 cpu = toc;
 clear wm vm meas
 
@@ -65,6 +67,7 @@ hor = sqrt(err.pos(1,:).^2 + err.pos(2,:).^2);
 res = struct('name', name, 'title', title_str, 't', t, 'att', o.att, 'vn', o.vn, ...
              'pos', o.pos, 'ptrue', pt, 'bias', o.bias, 'std', o.std, 'err', err, ...
              'hor', hor, 'eq', eq, 'imu', imu, 'tr', tr, 'cpu', cpu, 'NMI', P.NMI);
+res.win = win;
 S = summarize_result(res, P);
 save_result(res, S, outdir, P);
 if S.within_1nmi, verdict = '未超过'; else, verdict = '超过'; end

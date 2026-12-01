@@ -10,7 +10,8 @@ for i = 1:numel(rs)
     lg{end+1} = sprintf('%s（最大 %.0f m）', rs{i}.title, max(rs{i}.hor)); %#ok<AGROW>
     ymax = max(ymax, max(rs{i}.hor));
 end
-plot([0 rs{1}.t(end)/86400], P.NMI*[1 1], 'k--', 'LineWidth', 1.3); lg{end+1} = '1 海里';
+tmax = 0; for i = 1:numel(rs), tmax = max(tmax, rs{i}.t(end)/86400); end
+plot([0 tmax], P.NMI*[1 1], 'k--', 'LineWidth', 1.3); lg{end+1} = '1 海里';
 ylim([0 ymax*1.1]); xlabel('时间 (天)'); ylabel('综合位置误差 (m)');
 legend(lg, 'Location', 'northwest'); title(ttl);
 print(fig, fullfile(outdir, [fname '.png']), '-dpng', '-r150');

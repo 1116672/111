@@ -60,3 +60,20 @@ python land_odometer_ins.py --frame body # 载体系观测扩展分析
 ```
 
 两个版本算法一致：在相同确定性输入下，MATLAB(Octave) 与 Python 输出差异 < 1e-10（位置）/ 1e-15 rad（姿态）。
+
+## 间歇 DVL 观测（每天只有部分时段有 DVL）
+
+在 `matlab/config_params.m` 第 5b 节设置（只对 DVL 方案生效，深度/天向观测全程保留）：
+
+```matlab
+P.DVLWIN.enable  = true;     % false = 全时段有 DVL
+P.DVLWIN.windows = [0 2];    % 每行 [开始时刻/h 持续时长/h]；例 [8 2]、[0 2; 12 2]、[23 2]（跨零点）
+P.DVLWIN.days    = 90;       % 仿真天数
+P.DVLWIN.no_pos_update = false;  % true：速度更新时不修正水平位置（建议对比两种设置）
+```
+
+运行 `main_underwater('dvl')`，结果在 `results/underwater_dvl_window/`，
+图中绿色竖条为有 DVL 的时段，`7_dvl_window_zoom` 为前 3 天局部放大。
+判别方法：一天采样点数 N = 86400/dt，时段起点 S、长度 Q（采样点），
+第 k 个采样点 M = mod(k − S, N)，M < Q 有 DVL，否则跳过水平量测更新（等价于观测矩阵乘 0）。
+90 天、1 s 采样约需 1 GB 内存。

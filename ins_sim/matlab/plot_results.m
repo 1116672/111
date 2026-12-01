@@ -74,6 +74,10 @@ text(d(i), mx, sprintf('  最大 %.0f m (%.3f n mile)', mx, mx/P.NMI), ...
      'VerticalAlignment', 'top', 'HorizontalAlignment', 'right');
 legend('综合位置误差', sprintf('1 海里 = %.0f m', P.NMI), 'Location', 'southeast');
 title([r.title ' — 综合位置误差与 1 海里判据']);
+if isfield(r, 'win') && ~isempty(r.win)
+    shade_dvl(gca, r.win, d(end));
+    text(d(end)*0.02, max(mx, P.NMI)*0.95, '绿色竖条：有 DVL 观测的时段', 'FontSize', 9, 'Color', [0.1 0.5 0.2]);
+end
 save_fig(fig, outdir, '4_horizontal_error_1nmi');
 
 %% 5 零偏估计
@@ -99,6 +103,20 @@ plot(r.pos(2,:)/K.DEG, r.pos(1,:)/K.DEG, 'Color', cNav);
 xlabel('经度 (°，未折算)'); ylabel('纬度 (°)'); legend('真实轨迹', '组合导航轨迹');
 title(sprintf('%s — 航迹（%.0f km）', r.title, tr.ve*r.t(end)/1000));
 save_fig(fig, outdir, '6_trajectory');
+
+%% 7 间歇 DVL：前 3 天局部放大（误差在有/无 DVL 时段的变化）
+if isfield(r, 'win') && ~isempty(r.win)
+    dz = min(3, d(end));  iz = d <= dz;
+    fig = figure('Visible', vis, 'Position', [60 60 1000 720]);
+    subplot(3,1,1); plot(d(iz), hor(iz), 'Color', cErr, 'LineWidth', 1.2); grid on;
+    ylabel('综合位置误差 (m)'); shade_dvl(gca, r.win, dz); xlim([0 dz]);
+    title([r.title ' — 前 ' num2str(dz) ' 天局部放大（绿色：有 DVL）']);
+    subplot(3,1,2); plot(d(iz), e.vel(1,iz), d(iz), e.vel(2,iz)); grid on;
+    ylabel('速度误差 (m/s)'); legend('东向', '北向'); shade_dvl(gca, r.win, dz); xlim([0 dz]);
+    subplot(3,1,3); plot(d(iz), e.att(3,iz), 'Color', cNav); grid on;
+    ylabel('航向误差 (″)'); xlabel('时间 (天)'); shade_dvl(gca, r.win, dz); xlim([0 dz]);
+    save_fig(fig, outdir, '7_dvl_window_zoom');
+end
 end
 
 function save_fig(fig, outdir, name)

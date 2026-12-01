@@ -15,6 +15,9 @@ fid = fopen(fullfile(outdir, 'summary.txt'), 'w');
 v = @(x) sprintf('%.6g  ', x);
 if S.within_1nmi, verdict = '未超过 1 海里'; else, verdict = '超过 1 海里'; end
 fprintf(fid, '方案：%s\n仿真天数：%g 天，航程 %.1f km，解算用时 %.1f s\n', S.title, S.days, S.distance_km, S.cpu_s);
+if isfield(r, 'win') && ~isempty(r.win)
+    fprintf(fid, 'DVL 观测时段：%s（占全天 %.1f%%），其余时间仅深度/天向观测\n', dvl_window_text(r.win), 100*r.win.duty);
+end
 fprintf(fid, '最大综合位置误差：%.2f m = %.4f n mile（第 %.2f 天），结论：%s\n', ...
         S.max_hor_err_m, S.max_hor_err_nmi, S.max_hor_err_day, verdict);
 fprintf(fid, '终点位置误差 E/N/U [m]：%s\n', v(S.final_pos_err_ENU_m));

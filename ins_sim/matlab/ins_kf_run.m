@@ -1,5 +1,5 @@
 function out = ins_kf_run(wm_all, vm_all, dt, n_kf, n_save, q0, vn0, pos0, ...
-                          meas, mask, obs_frame, r_obs, P0diag, qpsd, use_kf)
+                          meas, mask, obs_frame, r_obs, P0diag, qpsd, use_kf, win)
 % 捷联惯导解算 + 15 维卡尔曼滤波（速度观测，闭环全反馈校正）
 %
 % 状态 X(15)：1-3 φE φN φU | 4-6 δvE δvN δvU | 7-9 δL δλ δh
@@ -13,6 +13,10 @@ function out = ins_kf_run(wm_all, vm_all, dt, n_kf, n_save, q0, vn0, pos0, ...
 % mask           : 1×3，1 = 使用该观测分量
 % r_obs          : 1×3 观测噪声方差
 % qpsd           : 1×12 连续噪声 PSD [陀螺3 加表3 加表零偏3 陀螺零偏3]
+% win            : （可选）DVL 观测时段，由 dvl_window(P) 生成；缺省 = 全时段有观测
+%                  时段外跳过水平观测分量的量测更新（等价于观测矩阵该行乘 0），
+%                  时间更新照常进行，深度/天向观测不受影响
+if nargin < 16, win = []; end
 K = nav_const();
 N  = size(wm_all, 2);
 ns = floor(N/n_save);
@@ -76,14 +80,23 @@ for k = 1:N
             Hf = [-(Cnb*askew(vn)), Cnb, zeros(3,9)];
         end
         x = zeros(15,1);
+        dvl_on = dvl_is_on(k, win);       % 当前时刻是否有 DVL 观测
         for i = 1:3                       % 序贯标量更新
             if mask(i) == 0, continue; end
+            if ~dvl_on && any(i == win.idx), continue; end   % 无 DVL：水平分量不更新
             Hi = Hf(i,:);
             PHt = P*Hi';
             s = Hi*PHt + r_obs(i);
             Kk = PHt/s;
-            x = x + Kk*(z(i) - Hi*x);
-            P = P - Kk*PHt';
+            if ~isempty(win) && win.no_pos_update && any(i == win.idx)
+                Kk(7:8) = 0;                       % 水平位置为考虑状态：不由速度观测修正
+                IKH = I15 - Kk*Hi;
+                x = x + Kk*(z(i) - Hi*x);
+                P = IKH*P*IKH' + Kk*r_obs(i)*Kk';  % Joseph 形式保持协方差一致
+            else
+                x = x + Kk*(z(i) - Hi*x);
+                P = P - Kk*PHt';
+            end
         end
         P = 0.5*(P + P');
         % 全反馈校正

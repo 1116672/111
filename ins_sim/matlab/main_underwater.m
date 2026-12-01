@@ -5,6 +5,8 @@ function out = main_underwater(mode, P)
 %  mode = 'prop' : 螺旋桨转速测进速(0.1 m/s) + 洋流速度(0.05 m/s)，两个噪声叠加
 %                  Ve~ = Ve + Nprop,e + Ncur,e ;  Vn~ = Nprop,n + Ncur,n
 %  mode = 'dvl'  : DVL 测速，噪声 0.02 m/s
+%                  P.DVLWIN.enable = true 时只在每天指定时段有 DVL 观测（见 config_params 5b 节），
+%                  深度/天向观测全程保留，仿真天数取 P.DVLWIN.days
 %  mode = 'both' : 两种方案都跑并画对比图（默认）
 %  所有可调参数见 config_params.m
 %  用法：main_underwater  或  main_underwater('dvl')  或  main_underwater('both', P)
@@ -37,10 +39,17 @@ else
 end
 sfx = ''; if body, sfx = '_body'; ttl = [ttl '（载体系观测）']; end
 name = ['underwater_' mode sfx];
+win = [];
+if strcmp(mode, 'dvl') && isfield(P, 'DVLWIN') && P.DVLWIN.enable
+    P.SIM.days = P.DVLWIN.days;
+    win = dvl_window(P);
+    name = [name '_window'];
+    ttl  = [ttl '（间歇 DVL：' dvl_window_text(win) '）'];
+end
 outdir = fullfile(P.OUT.root, name);
 meas_fn = @(t, Cnb) uw_meas(t, tr, c, mode, ax, dt);
 [res, S] = run_case(name, ttl, tr, meas_fn, double(body), [s s c.vu_noise_mps], ...
-                    [1 1 double(c.use_vu)], outdir, P);
+                    [1 1 double(c.use_vu)], outdir, P, win);
 plot_results(res, outdir, P);
 end
 
